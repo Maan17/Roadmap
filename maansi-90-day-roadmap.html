@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maansi — 90-Day EU Remote Senior Backend Roadmap</title>
+<style>
+  :root {
+    --bg: #0f1419; --surface: #1a2332; --surface2: #243044;
+    --border: #2d3a4f; --text: #e8edf4; --muted: #8b9cb3;
+    --accent: #5b9fd4; --accent2: #c9a227; --done: #4caf82;
+    --sidebar-w: 260px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .layout { display: flex; min-height: 100vh; }
+  nav {
+    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+    position: fixed; top: 0; bottom: 0; overflow-y: auto; padding: 20px 0;
+  }
+  nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 18px; margin: 18px 0 8px; }
+  nav a {
+    display: block; padding: 8px 18px; color: var(--text); text-decoration: none; font-size: 14px;
+    border-left: 3px solid transparent;
+  }
+  nav a:hover, nav a.active { background: var(--surface2); border-left-color: var(--accent); }
+  nav .phase { font-size: 11px; color: var(--accent); padding: 12px 18px 4px; font-weight: 600; }
+  main { margin-left: var(--sidebar-w); flex: 1; padding: 28px 40px 80px; max-width: 920px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+  section { scroll-margin-top: 24px; margin-bottom: 40px; }
+  section > h2 {
+    font-size: 22px; margin: 0 0 16px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  h3 { font-size: 17px; margin: 20px 0 10px; color: var(--accent); }
+  h4 { font-size: 14px; margin: 14px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; margin: 12px 0;
+  }
+  .callout { border-left: 4px solid var(--accent); }
+  .goal { border-left: 4px solid var(--accent2); background: #1f1a12; }
+  .progress-wrap { margin: 8px 0 20px; }
+  .progress-bar { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--done)); transition: width .3s; width: 0%; }
+  .progress-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .week-block {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    margin: 14px 0; overflow: hidden;
+  }
+  .week-header {
+    padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface2); user-select: none;
+  }
+  .week-header:hover { background: #2a3850; }
+  .week-header h3 { margin: 0; font-size: 16px; color: var(--text); }
+  .week-body { padding: 4px 18px 16px; display: none; }
+  .week-block.open .week-body { display: block; }
+  .week-block.open .chevron { transform: rotate(90deg); }
+  .chevron { transition: transform .2s; color: var(--muted); }
+  .track { margin-bottom: 14px; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { margin: 4px 0; }
+  .checklist label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .checklist label:hover { background: var(--surface2); }
+  .checklist input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+  .checklist label.done span { text-decoration: line-through; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: var(--surface2); color: var(--muted); font-weight: 600; }
+  code { background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  pre {
+    background: var(--surface2); padding: 14px; border-radius: 8px; overflow-x: auto;
+    font-size: 13px; line-height: 1.4; border: 1px solid var(--border);
+  }
+  ol { padding-left: 20px; }
+  .global-bar {
+    position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 12px 0 16px;
+    border-bottom: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(1.1); }
+  .sync-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 14px; font-size: 13px;
+  }
+  .sync-status { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .sync-dot.ok { background: var(--done); }
+  .sync-dot.pending { background: var(--accent2); animation: pulse 1s infinite; }
+  .sync-dot.err { background: #e57373; }
+  @keyframes pulse { 50% { opacity: .4; } }
+  .user-chip { color: var(--accent); font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 768px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="sidebar"></nav>
+<main>
+  <div class="global-bar">
+    <h1>90-Day Roadmap</h1>
+    <p class="subtitle">EU-Ready Senior Backend Engineer — Java · Spring · Kafka · K8s · AWS · DSA · System Design</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Overall progress</span><span id="global-pct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="global-fill"></div></div>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-status"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Local only — sign in to sync</span></div>
+      <span class="user-chip" id="user-email"></span>
+      <button type="button" class="primary" id="sign-in-btn">Sign in with Google</button>
+      <button type="button" id="sign-out-btn" style="display:none">Sign out</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" id="expand-all">Expand all weeks</button>
+      <button type="button" id="collapse-all">Collapse all weeks</button>
+      <button type="button" id="reset-progress">Reset all checkboxes</button>
+    </div>
+  </div>
+
+  <section id="overview">
+    <h2>Overview & Strategy</h2>
+    <div class="card goal">
+      <strong>North Star</strong><br>
+      Turn yourself from a strong Java engineer into an interview-ready senior backend/distributed-systems engineer with credible AWS knowledge and a visible technical brand — while continuing full-time work and content creation.
+    </div>
+    <div class="card callout">
+      <strong>One system, many outputs:</strong> Learn Kafka idempotency → implement in project → practice in system design → Short → YouTube video → CV/LinkedIn.
+    </div>
+    <h3>Weekly Operating System (~15–16 hr/week)</h3>
+    <table>
+      <tr><th>Track</th><th>Hours</th><th>Purpose</th></tr>
+      <tr><td>DSA</td><td>3</td><td>Coding interviews</td></tr>
+      <tr><td>System Design</td><td>3</td><td>Senior interviews</td></tr>
+      <tr><td>Java / Spring / Distributed</td><td>2.5</td><td>Technical depth</td></tr>
+      <tr><td>AWS</td><td>3</td><td>Cloud + project</td></tr>
+      <tr><td>Project</td><td>2</td><td>Proof of ability</td></tr>
+      <tr><td>Content</td><td>1.5–2</td><td>YouTube / Shorts</td></tr>
+      <tr><td>EU career</td><td>0.5–1</td><td>LinkedIn / applications</td></tr>
+    </table>
+    <h3>Minimum viable day</h3>
+    <ul class="checklist" data-section="mvp-day">
+      <li><label><input type="checkbox" data-id="mvp-dsa"><span>20 min DSA</span></label></li>
+      <li><label><input type="checkbox" data-id="mvp-aws"><span>OR 20 min AWS</span></label></li>
+      <li><label><input type="checkbox" data-id="mvp-sd"><span>OR 20 min System Design</span></label></li>
+    </ul>
+    <p style="color:var(--muted);font-size:14px"><strong>Rule:</strong> Do not compensate by doubling tomorrow. Consistency beats heroic catch-up.</p>
+    <h3>Priority when time is limited</h3>
+    <ol>
+      <li>System Design</li><li>DSA</li><li>Java / Distributed Systems</li><li>AWS</li><li>Project</li><li>Content</li>
+    </ol>
+  </section>
+
+  <section id="phase1">
+    <h2>Phase 1 — Weeks 1–4 <span class="phase-pct" data-phase="phase1"></span></h2>
+    <p style="color:var(--muted)">Strong DSA + system-design foundation + AWS fundamentals + first content + project skeleton.</p>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="phase1"></div></div></div>
+    <div id="weeks-1-4"></div>
+  </section>
+
+  <section id="phase2">
+    <h2>Phase 2 — Weeks 5–8 <span class="phase-pct" data-phase="phase2"></span></h2>
+    <p style="color:var(--muted)">Senior-level system design + distributed systems + AWS architecture.</p>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="phase2"></div></div></div>
+    <div id="weeks-5-8"></div>
+  </section>
+
+  <section id="phase3">
+    <h2>Phase 3 — Weeks 9–12 <span class="phase-pct" data-phase="phase3"></span></h2>
+    <p style="color:var(--muted)">Interview mode — mocks, attacks on designs, EU applications.</p>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="phase3"></div></div></div>
+    <div id="weeks-9-12"></div>
+  </section>
+
+  <section id="project">
+    <h2>Portfolio Project <span class="phase-pct" data-phase="project"></span></h2>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="project"></div></div></div>
+    <h3>Distributed Payment Processing Platform</h3>
+    <p>Aligns with banking background — demonstrates backend, distributed systems, AWS, and system design in one story.</p>
+    <pre>API Gateway → Payment Service → Kafka → Fraud / Ledger / Notification → PostgreSQL</pre>
+    <ul class="checklist" data-section="project">
+      <li><label><input type="checkbox" data-id="proj-spring"><span>Spring Boot</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-kafka"><span>Kafka</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-pg"><span>PostgreSQL</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-redis"><span>Redis</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-docker"><span>Docker</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-k8s"><span>Kubernetes</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-aws"><span>AWS deployment</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-cicd"><span>CI/CD</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-prom"><span>Prometheus / Grafana</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-otel"><span>OpenTelemetry / tracing</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-auth"><span>Authentication / RBAC</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-int"><span>Integration tests</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-contract"><span>Contract tests</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-fail"><span>Failure scenarios</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-idem"><span>Idempotency</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-outbox"><span>Outbox pattern</span></label></li>
+      <li><label><input type="checkbox" data-id="proj-readme"><span>Architecture diagram + GitHub README</span></label></li>
+    </ul>
+  </section>
+
+  <section id="targets">
+    <h2>Overall Targets</h2>
+    <h3>DSA (~111 problems)</h3>
+    <table>
+      <tr><th>Topic</th><th>Target</th><th>Done</th></tr>
+      <tr><td>Arrays / Strings</td><td>15</td><td><input type="number" min="0" max="15" data-counter="dsa-arr" style="width:60px"></td></tr>
+      <tr><td>Hashing</td><td>8</td><td><input type="number" min="0" max="8" data-counter="dsa-hash" style="width:60px"></td></tr>
+      <tr><td>Sliding Window / Two Pointer</td><td>10</td><td><input type="number" min="0" max="10" data-counter="dsa-sw" style="width:60px"></td></tr>
+      <tr><td>Binary Search</td><td>8</td><td><input type="number" min="0" max="8" data-counter="dsa-bs" style="width:60px"></td></tr>
+      <tr><td>Linked List</td><td>6</td><td><input type="number" min="0" max="6" data-counter="dsa-ll" style="width:60px"></td></tr>
+      <tr><td>Stack / Queue</td><td>6</td><td><input type="number" min="0" max="6" data-counter="dsa-sq" style="width:60px"></td></tr>
+      <tr><td>Trees</td><td>12</td><td><input type="number" min="0" max="12" data-counter="dsa-tree" style="width:60px"></td></tr>
+      <tr><td>Heap</td><td>6</td><td><input type="number" min="0" max="6" data-counter="dsa-heap" style="width:60px"></td></tr>
+      <tr><td>Graphs</td><td>15</td><td><input type="number" min="0" max="15" data-counter="dsa-graph" style="width:60px"></td></tr>
+      <tr><td>Backtracking</td><td>5</td><td><input type="number" min="0" max="5" data-counter="dsa-bt" style="width:60px"></td></tr>
+      <tr><td>Dynamic Programming</td><td>10</td><td><input type="number" min="0" max="10" data-counter="dsa-dp" style="width:60px"></td></tr>
+      <tr><td>Mixed</td><td>10</td><td><input type="number" min="0" max="10" data-counter="dsa-mix" style="width:60px"></td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:14px"><em>Success metric: Can I identify the pattern within 5 minutes?</em></p>
+
+    <h3>System Design (design each once)</h3>
+    <ul class="checklist" data-section="sd-targets">
+      <li><label><input type="checkbox" data-id="sd-url"><span>URL Shortener</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-rate"><span>Rate Limiter</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-notif"><span>Notification System</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-file"><span>File Storage</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-pay"><span>Payment System</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-order"><span>Order System</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-ride"><span>Ride Sharing</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-kafka"><span>Kafka / Event Processing</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-cache"><span>Distributed Cache</span></label></li>
+      <li><label><input type="checkbox" data-id="sd-bank"><span>Banking Transaction System</span></label></li>
+    </ul>
+    <h4>Framework every time</h4>
+    <ol><li>Requirements</li><li>Scale estimation</li><li>APIs</li><li>Data model</li><li>Architecture</li><li>Deep dive</li><li>Bottlenecks</li><li>Failures</li><li>Scaling</li><li>Trade-offs</li></ol>
+
+    <h3>AWS Roadmap</h3>
+    <h4>Month 1 — Fundamentals</h4>
+    <ul class="checklist" data-section="aws-m1">
+      <li><label><input type="checkbox" data-id="aws-iam"><span>IAM</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-vpc"><span>VPC</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-ec2"><span>EC2</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-s3"><span>S3</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-rds"><span>RDS</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-cw"><span>CloudWatch</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-deploy"><span>Deploy Spring Boot API</span></label></li>
+    </ul>
+    <h4>Month 2 — Architecture</h4>
+    <ul class="checklist" data-section="aws-m2">
+      <li><label><input type="checkbox" data-id="aws-ecs"><span>ECS / ECR / EKS concepts</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-lambda"><span>Lambda</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-sqs"><span>SQS / SNS</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-apigw"><span>API Gateway</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-ha"><span>RDS HA / replicas</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-dynamo"><span>DynamoDB basics</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-redis"><span>ElastiCache / Redis</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-alb"><span>ALB / CloudFront</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-obs"><span>Observability</span></label></li>
+    </ul>
+    <h4>Month 3 — Interview level</h4>
+    <ul class="checklist" data-section="aws-m3">
+      <li><label><input type="checkbox" data-id="aws-trade"><span>Architecture trade-offs</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-sec"><span>Security</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-res"><span>Resilience & DR</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-cost"><span>Cost optimization</span></label></li>
+      <li><label><input type="checkbox" data-id="aws-mock"><span>AWS architecture mock questions</span></label></li>
+    </ul>
+  </section>
+
+  <section id="content">
+    <h2>Content Plan <span class="phase-pct" data-phase="content"></span></h2>
+    <p>Target: 2 Shorts/week + 1 long video every 2 weeks (~24 Shorts, ~6 long videos).</p>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="content"></div></div></div>
+    <div id="content-weeks"></div>
+  </section>
+
+  <section id="career">
+    <h2>EU Job Strategy <span class="phase-pct" data-phase="career"></span></h2>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="career"></div></div></div>
+    <h3>Month 1</h3>
+    <ul class="checklist" data-section="career-m1">
+      <li><label><input type="checkbox" data-id="car-headline"><span>Optimize LinkedIn headline</span></label></li>
+      <li><label><input type="checkbox" data-id="car-about"><span>Rewrite About — backend / distributed systems</span></label></li>
+      <li><label><input type="checkbox" data-id="car-nagarro"><span>Proper Nagarro description</span></label></li>
+      <li><label><input type="checkbox" data-id="car-sbs"><span>SBS → achievement bullets</span></label></li>
+      <li><label><input type="checkbox" data-id="car-skills"><span>Reorder / prune skills</span></label></li>
+      <li><label><input type="checkbox" data-id="car-projects"><span>Remove obsolete student projects</span></label></li>
+      <li><label><input type="checkbox" data-id="car-list"><span>Target company list (30–50)</span></label></li>
+      <li><label><input type="checkbox" data-id="car-recruit"><span>Connect with EU recruiters</span></label></li>
+    </ul>
+    <h3>Month 2</h3>
+    <ul class="checklist" data-section="career-m2">
+      <li><label><input type="checkbox" data-id="car-app5"><span>5–8 targeted applications/week</span></label></li>
+      <li><label><input type="checkbox" data-id="car-out5"><span>5 recruiter / EM interactions/week</span></label></li>
+      <li><label><input type="checkbox" data-id="car-content"><span>Keep technical content consistent</span></label></li>
+    </ul>
+    <h3>Month 3</h3>
+    <ul class="checklist" data-section="career-m3">
+      <li><label><input type="checkbox" data-id="car-app15"><span>10–15 applications/week</span></label></li>
+      <li><label><input type="checkbox" data-id="car-out10"><span>5–10 outreach messages/week</span></label></li>
+      <li><label><input type="checkbox" data-id="car-track"><span>Track responses</span></label></li>
+      <li><label><input type="checkbox" data-id="car-iterate"><span>Iterate CV/LinkedIn from response rate</span></label></li>
+    </ul>
+    <h4>Target titles</h4>
+    <p style="font-size:14px;color:var(--muted)">Senior Backend · Senior Java · Distributed Systems · Platform · Fintech/Payments · Java/Kafka Engineer</p>
+  </section>
+
+  <section id="schedule">
+    <h2>Weekly Schedule</h2>
+    <table>
+      <tr><th>Day</th><th>Plan</th></tr>
+      <tr><td>Mon — 1.5 hr</td><td>45 min DSA + 45 min Java/Spring</td></tr>
+      <tr><td>Tue — 2 hr</td><td>1 hr AWS + 1 hr hands-on/project</td></tr>
+      <tr><td>Wed — 1.5 hr</td><td>1 hr System Design + 30 min notes</td></tr>
+      <tr><td>Thu — 2 hr</td><td>45 min DSA + 45 min Distributed + 30 min content script</td></tr>
+      <tr><td>Fri — 1 hr</td><td>AWS revision / light study</td></tr>
+      <tr><td>Sat — 4 hr</td><td>2 hr project + 1 hr system design + 1 hr record/edit</td></tr>
+      <tr><td>Sun — 3–4 hr</td><td>1 hr DSA + 1 hr mock SD + 1 hr AWS/project + 30–60 min EU career</td></tr>
+    </table>
+    <h3>Use your job as study material</h3>
+    <ul class="checklist" data-section="work-study">
+      <li><label><input type="checkbox" data-id="ws-api"><span>API task → API design study</span></label></li>
+      <li><label><input type="checkbox" data-id="ws-be"><span>Backend task → Spring / architecture</span></label></li>
+      <li><label><input type="checkbox" data-id="ws-prod"><span>Production issue → architecture lesson</span></label></li>
+      <li><label><input type="checkbox" data-id="ws-k8s"><span>K8s issue → study that topic</span></label></li>
+      <li><label><input type="checkbox" data-id="ws-test"><span>Testing task → test architecture</span></label></li>
+      <li><label><input type="checkbox" data-id="ws-db"><span>DB issue → indexing / transactions</span></label></li>
+    </ul>
+  </section>
+
+  <section id="scoreboard">
+    <h2>90-Day Scoreboard <span class="phase-pct" data-phase="scoreboard"></span></h2>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill phase-fill" data-phase="scoreboard"></div></div></div>
+    <h3>Technical</h3>
+    <ul class="checklist" data-section="sb-tech">
+      <li><label><input type="checkbox" data-id="sb-dsa"><span>100–120 DSA problems</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-sd"><span>8–10 system designs</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-java"><span>Java concurrency / JVM</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-spring"><span>Spring Boot internals</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-kafka"><span>Kafka / distributed systems</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-aws"><span>Solid AWS + hands-on deploy</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-k8s"><span>Kubernetes / cloud-native</span></label></li>
+    </ul>
+    <h3>Content & Career</h3>
+    <ul class="checklist" data-section="sb-outcomes">
+      <li><label><input type="checkbox" data-id="sb-shorts"><span>~24 Shorts published</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-videos"><span>~6 long videos</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-niche"><span>Technical niche established</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-li"><span>LinkedIn repositioned</span></label></li>
+      <li><label><input type="checkbox" data-id="sb-pipe"><span>Interview pipeline started</span></label></li>
+    </ul>
+    <div class="card goal" style="margin-top:20px">
+      <strong>Final outcome:</strong> Senior Java backend engineer with banking experience, distributed-systems + AWS depth, production-style project, and online presence that reinforces the same story.
+    </div>
+  </section>
+</main>
+</div>
+<!-- Firebase compat SDK (CDN) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* === FIREBASE CONFIG — replace with your project values from Firebase Console === */
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const FIREBASE_CONFIGURED = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
+</script>
+<script>
+/* === DATA === */
+const ROADMAP_WEEKS = {
+  'weeks-1-4': [
+    { id:'w1', title:'Week 1 — Reset Engineering Foundation', phase:'phase1', open:true,
+      tracks:{ DSA:['Arrays','HashMap / HashSet','Strings','Two pointers','Sliding window','8–10 problems'],
+        'System Design':['Scalable systems','Vertical vs horizontal scaling','Load balancers','Stateless services','Caching','DB basics','Sync vs async','Design: URL Shortener'],
+        Java:['HashMap internals','ConcurrentHashMap','equals / hashCode','Immutable objects','Java memory basics','ExecutorService','CompletableFuture'],
+        AWS:['Regions','Availability Zones','IAM','VPC','EC2','S3','RDS','CloudWatch'],
+        Content:['Short: HashMap vs ConcurrentHashMap','Short: What happens with @Transactional?'] }},
+    { id:'w2', title:'Week 2 — Java + AWS Practical', phase:'phase1',
+      tracks:{ DSA:['Binary search','Linked lists','Stack','Queue','8 problems'],
+        'System Design':['SQL vs NoSQL','Replication','Partitioning','Indexing','Consistency','CAP theorem','Design: Rate Limiter'],
+        Java:['Threads','synchronized','Locks','volatile','Atomic classes','Race conditions','happens-before'],
+        'AWS Hands-on':['Deploy Spring Boot to EC2','Connect to RDS','IAM roles/policies'],
+        Content:['Short: CAP in 60s','Video: Spring Boot on AWS'] }},
+    { id:'w3', title:'Week 3 — Kafka + Distributed Thinking', phase:'phase1',
+      tracks:{ DSA:['Trees','BST','Recursion','8 problems'],
+        'System Design / Kafka':['Queues','Kafka architecture','Producers','Consumers','Partitions','Offsets','Consumer groups','Ordering','Retries','DLQ'],
+        Spring:['Transaction management','Propagation','Isolation','Transaction boundaries','AOP / proxies','@Transactional pitfalls','Async execution'],
+        AWS:['SQS','SNS','Lambda','API Gateway'],
+        Content:['Short: Kafka partition vs consumer','Video: @Transactional + async'] }},
+    { id:'w4', title:'Week 4 — First Mini-Project Milestone', phase:'phase1',
+      tracks:{ DSA:['Heap','Priority Queue','Intervals','8 problems'],
+        'System Design':['Design: Notification System','Design: URL Shortener (repeat)'],
+        AWS:['ECS','ECR','CloudWatch','Secrets Manager','Basic load balancing'],
+        Project:['Payment platform skeleton','Spring Boot + Kafka + PostgreSQL + Redis + Docker'],
+        Content:['Video: Building payment system with Java + Kafka'] }}
+  ],
+  'weeks-5-8': [
+    { id:'w5', title:'Week 5 — Reliability Patterns', phase:'phase2',
+      tracks:{ DSA:['Graph basics','BFS','DFS','8 problems'],
+        'System Design':['Consistency models','Eventual consistency','Idempotency','Retries','Timeouts','Circuit breaker','Bulkhead','Design: Payment System'],
+        AWS:['VPC deep dive','Subnets','Route tables','IGW','NAT','Security groups','IAM'],
+        Project:['Payment API','Kafka producer','Transaction event'],
+        Content:['Short: Retries → duplicate payments'] }},
+    { id:'w6', title:'Week 6 — Sagas & Outbox', phase:'phase2',
+      tracks:{ DSA:['Graphs','Topological sort','Union Find','8 problems'],
+        'System Design':['Distributed transactions','Saga','Outbox pattern','Idempotency keys','Distributed locking','Design: Order Management'],
+        AWS:['RDS read replicas','Multi-AZ','DynamoDB basics','ElastiCache / Redis'],
+        Project:['Implement Outbox pattern'],
+        Content:['Video: Outbox + Spring Boot + Kafka'] }},
+    { id:'w7', title:'Week 7 — Sharding & Deploy', phase:'phase2',
+      tracks:{ DSA:['DP basics','1D DP','2D DP','6–8 problems'],
+        'System Design':['Sharding','Partitioning','Consistent hashing','Distributed cache','CDN','Design: File Storage'],
+        AWS:['ECS vs EKS','Lambda vs containers','ALB','API Gateway','CloudFront'],
+        Project:['Deploy backend to AWS'],
+        Content:['Short: ECS vs EKS'] }},
+    { id:'w8', title:'Week 8 — Observability', phase:'phase2',
+      tracks:{ DSA:['Mixed problems','45-min timed: 2 problems'],
+        'System Design':['Metrics','Logging','Tracing','SLO/SLA','Health checks','Autoscaling','DR','Design: Ride-sharing'],
+        AWS:['CloudWatch','X-Ray / OTel','Autoscaling','Alarms','Backups','DR'],
+        Project:['Prometheus','Grafana','Structured logging','Tracing'],
+        Content:['Video: Monitoring distributed Spring Boot'] }}
+  ],
+  'weeks-9-12': [
+    { id:'w9', title:'Week 9 — Interview Mode Begins', phase:'phase3', open:true,
+      tracks:{ DSA:['5–7 medium problems','Start error notebook'],
+        'System Design':['Design Payment System in 45 min','Attack: Kafka failure','Attack: DB failure','Attack: Duplicate event','Attack: Consumer crash','Attack: Traffic spike','Attack: Regional outage'],
+        Java:['JVM','GC','Concurrency','Memory model','Java 17/21','Virtual threads','CompletableFuture'],
+        Content:['Video: Scalable payment system walkthrough'] }},
+    { id:'w10', title:'Week 10 — Polish Project', phase:'phase3',
+      tracks:{ DSA:['Graphs + DP mixed'],
+        'System Design':['Kafka Event Platform','Throughput','Partitions','Ordering','Retries','DLQ','Consumer scaling'],
+        'AWS Architecture':['EC2 vs ECS vs EKS vs Lambda','RDS vs DynamoDB','SQS vs Kafka'],
+        Project:['Clean GitHub','Architecture diagram','Tech choices + trade-offs','Failure handling','Deployment diagram','API docs'] }},
+    { id:'w11', title:'Week 11 — Mock Interview Week', phase:'phase3',
+      tracks:{ Mocks:['DSA mock #1','DSA mock #2','System Design mock #1','System Design mock #2','Java/Spring deep-dive','AWS architecture mock'],
+        Behavioral:['Biggest technical challenge','Failure','Disagreement','Leadership','Mentoring','Architecture decision','Production incident','Difficult stakeholder','Ownership'],
+        Content:['Publish one polished technical video'] }},
+    { id:'w12', title:'Week 12 — Full Simulation + Apply', phase:'phase3',
+      tracks:{ 'Daily mocks':['Mon: DSA','Tue: System Design','Wed: Java/Spring','Thu: AWS','Fri: Behavioral'],
+        'Weekend + Apply':['Fix weaknesses','Start EU application cycle'] }}
+  ]
+};
+const CONTENT_WEEKS = [
+  {w:1,s1:'HashMap',s2:'@Transactional',long:'—'},{w:2,s1:'CAP',s2:'IAM',long:'Spring Boot on AWS'},
+  {w:3,s1:'Kafka partitions',s2:'Async transactions',long:'@Transactional deep dive'},{w:4,s1:'Consumer groups',s2:'Retries',long:'Payment architecture'},
+  {w:5,s1:'Duplicate messages',s2:'Idempotency',long:'—'},{w:6,s1:'Outbox',s2:'Saga',long:'Outbox + Kafka'},
+  {w:7,s1:'ECS vs EKS',s2:'RDS',long:'—'},{w:8,s1:'Observability',s2:'Tracing',long:'Monitoring Spring Boot'},
+  {w:9,s1:'Payment failures',s2:'Kafka failure',long:'Payment system design'},{w:10,s1:'SQS vs Kafka',s2:'Lambda',long:'—'},
+  {w:11,s1:'Distributed locking',s2:'Consistency',long:'Kafka architecture'},{w:12,s1:'System design tip',s2:'AWS architecture',long:'Final project walkthrough'}
+];
+const NAV_ITEMS = [
+  {id:'overview',label:'Overview'},{phase:'Phase 1',id:'phase1',label:'Weeks 1–4'},
+  {phase:'Phase 2',id:'phase2',label:'Weeks 5–8'},{phase:'Phase 3',id:'phase3',label:'Weeks 9–12'},
+  {id:'project',label:'Portfolio Project'},{id:'targets',label:'Overall Targets'},
+  {id:'content',label:'Content Plan'},{id:'career',label:'EU Job Strategy'},
+  {id:'schedule',label:'Schedule'},{id:'scoreboard',label:'90-Day Scoreboard'}
+];
+/* === APP + FIREBASE SYNC === */
+(function(){
+  const SK='maansi-roadmap-v1', CK='maansi-roadmap-counters-v1';
+  let state=JSON.parse(localStorage.getItem(SK)||'{}');
+  let counters=JSON.parse(localStorage.getItem(CK)||'{}');
+  let applyingRemote=false, saveTimer=null, unsubSnapshot=null, currentUser=null;
+
+  const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+
+  function persistLocal(){
+    localStorage.setItem(SK,JSON.stringify(state));
+    localStorage.setItem(CK,JSON.stringify(counters));
+  }
+
+  function applyStateToUI(){
+    document.querySelectorAll('input[type=checkbox][data-id]').forEach(inp=>{
+      inp.checked=!!state[inp.dataset.id];
+      inp.closest('label')?.classList.toggle('done',inp.checked);
+    });
+    document.querySelectorAll('input[data-counter]').forEach(inp=>{
+      if(counters[inp.dataset.counter]!=null) inp.value=counters[inp.dataset.counter];
+    });
+    updateProgress();
+  }
+
+  function collectPayload(){
+    return { checkboxes: {...state}, counters: {...counters}, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+  }
+
+  function mergeRemote(data){
+    if(!data) return;
+    if(data.checkboxes){
+      const merged={...state};
+      Object.entries(data.checkboxes).forEach(([k,v])=>{ if(v) merged[k]=true; });
+      Object.entries(state).forEach(([k,v])=>{ if(v) merged[k]=true; });
+      state=merged;
+    }
+    if(data.counters){
+      const merged={...counters};
+      Object.entries(data.counters).forEach(([k,v])=>{
+        const local=parseInt(merged[k]||0,10)||0;
+        const remote=parseInt(v||0,10)||0;
+        merged[k]=String(Math.max(local,remote));
+      });
+      Object.entries(counters).forEach(([k,v])=>{
+        const local=parseInt(v||0,10)||0;
+        const remote=parseInt(merged[k]||0,10)||0;
+        merged[k]=String(Math.max(local,remote));
+      });
+      counters=merged;
+    }
+    persistLocal();
+    applyStateToUI();
+  }
+
+  function setSyncUI(status, label){
+    const dot=document.getElementById('sync-dot');
+    dot.className='sync-dot'+(status?' '+status:'');
+    document.getElementById('sync-label').textContent=label;
+  }
+
+  function scheduleCloudSave(){
+    if(!currentUser||!window.db) return;
+    setSyncUI('pending','Saving…');
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      try{
+        await window.db.collection('users').doc(currentUser.uid).collection('roadmap').doc('progress')
+          .set(collectPayload(),{merge:true});
+        setSyncUI('ok','Synced');
+      }catch(e){
+        console.error(e);
+        setSyncUI('err','Sync failed — saved locally');
+      }
+    },600);
+  }
+
+  function onLocalChange(){
+    persistLocal();
+    updateProgress();
+    scheduleCloudSave();
+  }
+
+  async function initFirebase(){
+    if(!FIREBASE_CONFIGURED){ setSyncUI('','Configure Firebase to enable sync'); document.getElementById('sign-in-btn').disabled=true; return; }
+    firebase.initializeApp(FIREBASE_CONFIG);
+    window.db=firebase.firestore();
+    const auth=firebase.auth();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+    document.getElementById('sign-in-btn').onclick=async()=>{
+      try{
+        setSyncUI('pending','Signing in…');
+        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      }catch(e){
+        console.error(e);
+        setSyncUI('err', e.code==='auth/popup-closed-by-user'?'Sign-in cancelled':'Sign-in failed');
+      }
+    };
+    document.getElementById('sign-out-btn').onclick=()=>auth.signOut();
+
+    auth.onAuthStateChanged(async user=>{
+      currentUser=user;
+      if(unsubSnapshot){ unsubSnapshot(); unsubSnapshot=null; }
+      const signIn=document.getElementById('sign-in-btn');
+      const signOut=document.getElementById('sign-out-btn');
+      const emailEl=document.getElementById('user-email');
+      if(user){
+        signIn.style.display='none';
+        signOut.style.display='';
+        emailEl.textContent=user.email||'';
+        setSyncUI('pending','Loading cloud…');
+        const ref=window.db.collection('users').doc(user.uid).collection('roadmap').doc('progress');
+        unsubSnapshot=ref.onSnapshot(snap=>{
+          if(!snap.exists) return;
+          applyingRemote=true;
+          mergeRemote(snap.data());
+          applyingRemote=false;
+          setSyncUI('ok','Synced across devices');
+        }, err=>{ console.error(err); setSyncUI('err','Listen failed'); });
+        const snap=await ref.get();
+        if(snap.exists){
+          applyingRemote=true;
+          mergeRemote(snap.data());
+          applyingRemote=false;
+          await ref.set(collectPayload(),{merge:true});
+          setSyncUI('ok','Synced across devices');
+        }else{
+          await ref.set(collectPayload());
+          setSyncUI('ok','Initial cloud save done');
+        }
+      }else{
+        signIn.style.display='';
+        signOut.style.display='none';
+        emailEl.textContent='';
+        setSyncUI('','Local only — sign in to sync');
+      }
+    });
+  }
+
+  function renderWeeks(cid,weeks){
+    document.getElementById(cid).innerHTML=weeks.map(w=>{
+      const tracks=Object.entries(w.tracks).map(([n,items])=>{
+        const lis=items.map((item,i)=>`<li><label><input type="checkbox" data-id="${w.id}-${n.replace(/\W+/g,'-').toLowerCase()}-${i}" data-phase="${w.phase}"><span>${esc(item)}</span></label></li>`).join('');
+        return `<div class="track"><h4>${esc(n)}</h4><ul class="checklist">${lis}</ul></div>`;
+      }).join('');
+      return `<div class="week-block${w.open?' open':''}"><div class="week-header"><h3>${esc(w.title)}</h3><span class="chevron">▶</span></div><div class="week-body">${tracks}</div></div>`;
+    }).join('');
+  }
+  function renderContentWeeks(){
+    document.getElementById('content-weeks').innerHTML=CONTENT_WEEKS.map(c=>{
+      const b=`content-w${c.w}`, items=[{id:`${b}-s1`,t:`Short 1: ${c.s1}`},{id:`${b}-s2`,t:`Short 2: ${c.s2}`}];
+      if(c.long!=='—') items.push({id:`${b}-long`,t:`Long video: ${c.long}`});
+      const lis=items.map(it=>`<li><label><input type="checkbox" data-id="${it.id}" data-phase="content"><span>${esc(it.t)}</span></label></li>`).join('');
+      return `<div class="week-block"><div class="week-header"><h3>Week ${c.w} Content</h3><span class="chevron">▶</span></div><div class="week-body"><ul class="checklist">${lis}</ul></div></div>`;
+    }).join('');
+  }
+  function renderNav(){
+    let h='<h2>Navigate</h2>', lp='';
+    NAV_ITEMS.forEach(i=>{ if(i.phase&&i.phase!==lp){h+=`<div class="phase">${i.phase}</div>`;lp=i.phase;} h+=`<a href="#${i.id}">${esc(i.label)}</a>`; });
+    document.getElementById('sidebar').innerHTML=h;
+  }
+  function bindCB(){
+    document.querySelectorAll('input[type=checkbox][data-id]').forEach(inp=>{
+      inp.checked=!!state[inp.dataset.id];
+      inp.closest('label')?.classList.toggle('done',inp.checked);
+      inp.addEventListener('change',()=>{
+        if(applyingRemote) return;
+        state[inp.dataset.id]=inp.checked;
+        inp.closest('label')?.classList.toggle('done',inp.checked);
+        onLocalChange();
+      });
+    });
+  }
+  function bindCounters(){
+    document.querySelectorAll('input[data-counter]').forEach(inp=>{
+      if(counters[inp.dataset.counter]!=null) inp.value=counters[inp.dataset.counter];
+      inp.addEventListener('change',()=>{
+        if(applyingRemote) return;
+        counters[inp.dataset.counter]=inp.value;
+        onLocalChange();
+      });
+    });
+  }
+  function updateProgress(){
+    const all=[...document.querySelectorAll('input[type=checkbox][data-id]')];
+    const g=all.length?Math.round(all.filter(c=>c.checked).length/all.length*100):0;
+    document.getElementById('global-pct').textContent=g+'%';
+    document.getElementById('global-fill').style.width=g+'%';
+    [['phase1','input[data-phase=phase1]'],['phase2','input[data-phase=phase2]'],['phase3','input[data-phase=phase3]'],
+     ['project','#project input[data-id]'],['content','#content input[data-id]'],['career','#career input[data-id]'],['scoreboard','#scoreboard input[data-id]']
+    ].forEach(([ph,sel])=>{
+      const list=[...document.querySelectorAll(sel)], d=list.filter(c=>c.checked).length, p=list.length?Math.round(d/list.length*100):0;
+      document.querySelectorAll(`.phase-fill[data-phase="${ph}"]`).forEach(b=>b.style.width=p+'%');
+      document.querySelectorAll(`.phase-pct[data-phase="${ph}"]`).forEach(s=>s.textContent=list.length?`(${d}/${list.length})`:''); });
+  }
+  document.getElementById('expand-all').onclick=()=>document.querySelectorAll('.week-block').forEach(w=>w.classList.add('open'));
+  document.getElementById('collapse-all').onclick=()=>document.querySelectorAll('.week-block').forEach(w=>w.classList.remove('open'));
+  document.getElementById('reset-progress').onclick=async()=>{
+    if(!confirm('Reset all checkboxes and DSA counters?')) return;
+    state={}; counters={};
+    persistLocal();
+    document.querySelectorAll('input[type=checkbox][data-id]').forEach(c=>{c.checked=false;c.closest('label')?.classList.remove('done');});
+    document.querySelectorAll('input[data-counter]').forEach(c=>c.value=0);
+    updateProgress();
+    if(currentUser&&window.db){
+      try{
+        await window.db.collection('users').doc(currentUser.uid).collection('roadmap').doc('progress')
+          .set({checkboxes:{},counters:{},updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        setSyncUI('ok','Reset synced to cloud');
+      }catch(e){ setSyncUI('err','Local reset ok; cloud reset failed'); }
+    }
+  };
+  renderNav();
+  renderWeeks('weeks-1-4',ROADMAP_WEEKS['weeks-1-4']);
+  renderWeeks('weeks-5-8',ROADMAP_WEEKS['weeks-5-8']);
+  renderWeeks('weeks-9-12',ROADMAP_WEEKS['weeks-9-12']);
+  renderContentWeeks();
+  bindCB(); bindCounters();
+  document.querySelectorAll('.week-header').forEach(h=>h.onclick=()=>h.closest('.week-block').classList.toggle('open'));
+  updateProgress();
+  initFirebase();
+})();
+</script>
+</body>
+</html>
