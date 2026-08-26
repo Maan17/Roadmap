@@ -375,7 +375,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 /* === FIREBASE CONFIG — replace with your project values from Firebase Console === */
-const FIREBASE_CONFIGURED = {
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyADHflIydZK8hMu_mw6D3LtjF3HKHYYObs",
   authDomain: "dayroadmap-3105f.firebaseapp.com",
   projectId: "dayroadmap-3105f",
@@ -384,6 +384,7 @@ const FIREBASE_CONFIGURED = {
   appId: "1:931015579128:web:10e6f47c3d0595655f320d",
   measurementId: "G-PGXENEZTCD"
 };
+const FIREBASE_CONFIGURED = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
 </script>
 <script>
 /* === DATA === */
